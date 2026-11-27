@@ -49,8 +49,10 @@ interface CartContextType {
   // Admin capabilities
   updateOrderStatus: (orderId: string, newStatus: OrderStatus) => void;
   deleteOrder: (orderId: string) => void;
+  hydrateOrdersFromDb: (dbOrders: BakeryOrder[]) => void;
   productStock: ProductStockMap;
   toggleProductStock: (productId: string) => void;
+  hydrateStockFromDb: (dbStock: ProductStockMap) => void;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -232,6 +234,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
+  const hydrateOrdersFromDb = useCallback((dbOrders: BakeryOrder[]) => {
+    setOrders(dbOrders);
+  }, []);
+
+  const hydrateStockFromDb = useCallback((dbStock: ProductStockMap) => {
+    setProductStock((prev) => ({ ...prev, ...dbStock }));
+  }, []);
+
   return (
     <CartContext.Provider
       value={{
@@ -245,8 +255,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         placeOrder,
         updateOrderStatus,
         deleteOrder,
+        hydrateOrdersFromDb,
         productStock,
         toggleProductStock,
+        hydrateStockFromDb,
       }}
     >
       {children}
