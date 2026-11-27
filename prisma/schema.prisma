@@ -16,8 +16,8 @@ model Product {
   productId   String      @unique // e.g. "brownie-classic"
   name        String
   category    String      // "Brownies" | "Pastries" | "Puddings" | "Cakes" | "Cookies"
-  price       String      // e.g. "৳450"
-  numericPrice Float      @default(0)
+  price       String      // Formatted display price e.g. "৳ 260"
+  numericPrice Decimal    @default(0) @db.Decimal(10, 2)
   description String      @db.Text
   ingredients String[]    // Array of ingredients
   pairing     String
@@ -40,8 +40,8 @@ model Product {
 model Order {
   id            String      @id @default(cuid())
   orderId       String      @unique // e.g. "MK-94821"
-  subtotal      String      // e.g. "1280.00"
-  numericTotal  Float       @default(0)
+  subtotal      String      // Formatted display subtotal e.g. "1280.00"
+  numericTotal  Decimal     @default(0) @db.Decimal(10, 2)
   status        String      @default("Reserved") // "Reserved" | "In Oven" | "Ready For Pickup" | "Completed"
   paymentMethod String      @default("cash_on_pickup") // "bkash" | "sslcommerz" | "nagad" | "cash_on_pickup"
   paymentStatus String      @default("Pending") // "Pending" | "Paid" | "Failed"
@@ -87,6 +87,7 @@ model OrderItem {
   
   productName String
   price       String
+  unitPrice   Decimal  @default(0) @db.Decimal(10, 2)
   quantity    Int      @default(1)
 
   @@index([orderId])
