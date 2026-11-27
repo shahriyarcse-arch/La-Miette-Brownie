@@ -46,9 +46,12 @@ function PaymentContent() {
   };
 
   const handleCompleteAndReturn = () => {
-    // Send success signal back to parent app
+    // Send success signal back to parent app (restricted to same origin)
     if (window.opener) {
-      window.opener.postMessage({ type: "PAYMENT_SUCCESS", trx, orderId }, "*");
+      window.opener.postMessage(
+        { type: "PAYMENT_SUCCESS", trx, orderId },
+        window.location.origin
+      );
       window.close();
     } else {
       router.push(`/?payment=success&trx=${trx}&orderId=${orderId}`);
